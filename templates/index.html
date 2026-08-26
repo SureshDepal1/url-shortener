@@ -5,83 +5,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>URL Shortener</title>
+    <title>Linklet | URL Shortener</title>
 
     <style>
 
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-
-            display: flex;
-            justify-content: center;
-            align-items: center;
-
-            min-height: 100vh;
-            margin: 0;
-        }
-
-        .container {
-            background-color: white;
-
-            width: 450px;
-
-            padding: 30px;
-
-            border-radius: 10px;
-
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-
-            text-align: center;
-        }
-
-        h1 {
-            margin-bottom: 25px;
-        }
-
-        input {
-            width: 90%;
-
-            padding: 12px;
-
-            margin-bottom: 15px;
-
-            border: 1px solid #ccc;
-
-            border-radius: 5px;
-
-            font-size: 16px;
-        }
-
-        button {
-            padding: 12px 25px;
-
-            border: none;
-
-            border-radius: 5px;
-
-            background-color: #007bff;
-
-            color: white;
-
-            font-size: 16px;
-
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #0056b3;
-        }
-
-        #result {
-            margin-top: 20px;
-
-            word-break: break-all;
-        }
-
-        #result a {
-            color: #007bff;
-        }
+        :root { --ink: #17242b; --muted: #6c7c80; --paper: #f7f8f3; --card: #fffefb; --line: #dce5df; --teal: #087f7b; --teal-dark: #075a5b; --coral: #ef765d; --shadow: 0 22px 60px rgba(29, 59, 57, .13); }
+        * { box-sizing: border-box; }
+        body { min-height: 100vh; margin: 0; color: var(--ink); background: var(--paper); font-family: "Trebuchet MS", sans-serif; }
+        body::before { position: fixed; inset: 0 0 auto; height: 360px; z-index: -1; content: ""; background: linear-gradient(118deg, #d9f0e9 0%, #f7f8f3 62%); clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%); }
+        .shell { width: min(1080px, calc(100% - 40px)); min-height: 100vh; margin: auto; padding: 28px 0 42px; display: flex; flex-direction: column; }
+        header { display: flex; align-items: center; justify-content: space-between; margin-bottom: clamp(60px, 12vh, 132px); }
+        .brand { display: inline-flex; gap: 10px; align-items: center; color: var(--ink); font-size: 18px; font-weight: bold; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
+        .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; color: white; background: var(--teal); border-radius: 9px 9px 9px 2px; font-family: Georgia, serif; font-size: 20px; transform: rotate(-8deg); }
+        .header-note { color: var(--muted); font-size: 13px; letter-spacing: .04em; }
+        main { flex: 1; }
+        .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr); gap: clamp(48px, 8vw, 108px); align-items: center; }
+        .eyebrow { display: inline-flex; gap: 8px; align-items: center; margin: 0 0 18px; color: var(--coral); font-size: 12px; font-weight: bold; letter-spacing: .15em; text-transform: uppercase; }
+        .eyebrow::before { width: 25px; height: 2px; content: ""; background: var(--coral); }
+        h1 { max-width: 580px; margin: 0; font-family: Georgia, serif; font-size: clamp(48px, 7vw, 86px); font-weight: normal; letter-spacing: -.04em; line-height: .96; }
+        .intro { max-width: 420px; margin: 26px 0 0; color: var(--muted); font-size: 17px; line-height: 1.6; }
+        .form-card { padding: clamp(26px, 4vw, 42px); background: var(--card); border: 1px solid rgba(220, 229, 223, .9); border-radius: 18px; box-shadow: var(--shadow); }
+        .form-card h2 { margin: 0 0 8px; font-size: 21px; }
+        .form-card > p { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+        .url-form { display: flex; gap: 9px; }
+        input { min-width: 0; flex: 1; padding: 15px 16px; color: var(--ink); background: #f8faf7; border: 1px solid var(--line); border-radius: 10px; outline: none; font: inherit; font-size: 14px; }
+        input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(8, 127, 123, .12); }
+        button { border: 0; border-radius: 10px; color: white; background: var(--teal); font: inherit; font-weight: bold; cursor: pointer; transition: background .2s ease, transform .2s ease; }
+        .submit-button { padding: 0 18px; white-space: nowrap; }
+        button:hover { background: var(--teal-dark); transform: translateY(-1px); }
+        button:disabled { cursor: wait; opacity: .7; transform: none; }
+        .hint { display: flex; gap: 7px; align-items: center; margin: 14px 0 0; color: var(--muted); font-size: 12px; }
+        .hint::before { content: "●"; color: var(--coral); font-size: 9px; }
+        #result { margin-top: 24px; }
+        .result-box { padding: 16px; background: #edf8f3; border: 1px solid #c8e6da; border-radius: 10px; }
+        .result-label { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; }
+        .result-row { display: flex; gap: 10px; align-items: center; }
+        .result-link { min-width: 0; overflow: hidden; color: var(--teal-dark); font-size: 14px; font-weight: bold; text-overflow: ellipsis; white-space: nowrap; }
+        .copy-button { padding: 8px 11px; color: var(--teal-dark); background: white; border: 1px solid #b8d8cd; font-size: 12px; }
+        .copy-button:hover { color: white; background: var(--teal); }
+        .error { margin: 0; color: #b2493a; font-size: 14px; }
+        footer { display: flex; justify-content: space-between; margin-top: 80px; padding-top: 18px; color: var(--muted); border-top: 1px solid rgba(108, 124, 128, .2); font-size: 12px; }
+        @media (max-width: 720px) { .shell { width: min(100% - 28px, 540px); padding-top: 20px; } header { margin-bottom: 64px; } .header-note { display: none; } .hero { display: block; } h1 { font-size: clamp(48px, 15vw, 72px); } .intro { margin-top: 20px; font-size: 15px; } .form-card { margin-top: 36px; } .url-form { display: block; } .submit-button { width: 100%; margin-top: 10px; padding: 14px; } footer { margin-top: 56px; } }
 
     </style>
 
@@ -90,86 +54,67 @@
 
 <body>
 
-    <div class="container">
-
-        <h1>🔗 URL Shortener</h1>
-
-        <input
-            type="text"
-            id="urlInput"
-            placeholder="Enter your long URL"
-        >
-
-        <br>
-
-        <button onclick="shortenURL()">
-            Shorten URL
-        </button>
-
-        <div id="result"></div>
-
+    <div class="shell">
+        <header>
+            <a class="brand" href="/" aria-label="Linklet home"><span class="brand-mark">/</span><span>Linklet</span></a>
+            <span class="header-note">A little less URL, a lot more reach.</span>
+        </header>
+        <main>
+            <section class="hero" aria-labelledby="page-title">
+                <div>
+                    <p class="eyebrow">Simple links, shared better</p>
+                    <h1 id="page-title">Make room for what matters.</h1>
+                    <p class="intro">Turn unwieldy links into clean, memorable shortcuts ready for your next message, post, or presentation.</p>
+                </div>
+                <section class="form-card" aria-label="Create a short link">
+                    <h2>Shorten a link</h2>
+                    <p>Paste your long URL and get a shareable link in seconds.</p>
+                    <form class="url-form" id="shortenForm">
+                        <input type="url" id="urlInput" placeholder="https://your-long-link.com" autocomplete="url" required>
+                        <button class="submit-button" id="submitButton" type="submit">Shorten URL</button>
+                    </form>
+                    <p class="hint">No sign-up required</p>
+                    <div id="result" aria-live="polite"></div>
+                </section>
+            </section>
+        </main>
+        <footer><span>Fast links. Clear intent.</span><span>Powered by Flask + SQLite</span></footer>
     </div>
 
 
     <script>
 
-        async function shortenURL() {
+        const form = document.getElementById("shortenForm");
+        const input = document.getElementById("urlInput");
+        const result = document.getElementById("result");
+        const submitButton = document.getElementById("submitButton");
 
-            const url = document.getElementById("urlInput").value;
-
-            if (!url) {
-
-                document.getElementById("result").innerHTML =
-                    "<p>Please enter a URL.</p>";
-
-                return;
-            }
-
-
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const url = input.value.trim();
+            if (!url) return;
+            submitButton.disabled = true;
+            submitButton.textContent = "Working...";
+            result.innerHTML = "";
             try {
-
-                const response = await fetch("/shorten", {
-
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify({
-                        url: url
-                    })
-
-                });
-
-
+                const response = await fetch("/shorten", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
                 const data = await response.json();
-
-
-                if (response.ok) {
-
-                    document.getElementById("result").innerHTML =
-
-                        `<p>Your short URL:</p>
-                         <a href="${data.short_url}" target="_blank">
-                         ${data.short_url}
-                         </a>`;
-
-                } else {
-
-                    document.getElementById("result").innerHTML =
-                        `<p>${data.error}</p>`;
-
+                if (!response.ok) {
+                    result.innerHTML = `<p class="error">${data.error || "Unable to shorten that link."}</p>`;
+                    return;
                 }
-
+                result.innerHTML = `<div class="result-box"><p class="result-label">Your short link</p><div class="result-row"><a class="result-link" href="${data.short_url}" target="_blank" rel="noopener">${data.short_url}</a><button class="copy-button" type="button" data-url="${data.short_url}">Copy</button></div></div>`;
+                result.querySelector(".copy-button").addEventListener("click", async (copyEvent) => {
+                    await navigator.clipboard.writeText(copyEvent.currentTarget.dataset.url);
+                    copyEvent.currentTarget.textContent = "Copied";
+                });
             } catch (error) {
-
-                document.getElementById("result").innerHTML =
-                    "<p>Something went wrong.</p>";
-
+                result.innerHTML = "<p class=\"error\">Something went wrong. Please try again.</p>";
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = "Shorten URL";
             }
-
-        }
+        });
 
     </script>
 
